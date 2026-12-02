@@ -89,12 +89,28 @@ input[type=file]{display:none}
   #stage{height:70vw;min-height:320px;order:-1}
   .rail{overflow:visible;border:0!important}
 }
+/* Ved3D shop: admin-only controls stay hidden unless the API confirms an admin */
+body:not(.is-admin) .admin-only{display:none!important}
+.shopbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.shopbar a{color:var(--text);text-decoration:none;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px}
+.shopbar a:hover{border-color:var(--accent)}
+.shopbar .who{font-size:12.5px;color:var(--muted)}
+.adminpill{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:2px 8px}
+#ordersec{border:1px solid var(--accent);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#orderprice{font-size:28px;font-weight:800;line-height:1.1}
+#orderprice small{font-size:13px;font-weight:500;color:var(--muted)}
+#orderstatus a{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>Themed Letter <span>Forge</span></h1>
-  <p>A standing initial with a name across the front, plus badges and figures. Every piece downloads as its own part.</p>
+  <p>A standing initial with a name across the front, plus badges and figures. Design it here and order it printed.</p>
+  <nav class="shopbar" aria-label="Ved3D shop">
+    <span class="who" id="whoami"></span>
+    <a href="https://www.ved3dcreations.com/cart">🛒 Cart</a>
+    <a href="https://www.ved3dcreations.com/">← Back to shop</a>
+  </nav>
 </header>
 <main>
   <div class="rail left">
@@ -173,18 +189,27 @@ input[type=file]{display:none}
   </div>
 
   <div class="rail right">
-    <section>
-      <h2>Export</h2>
-      <button class="primary" id="export" type="button">Download 3MF with separate parts</button>
-      <div class="row"><button id="exportall" type="button">Everything (STL files too)</button><button id="exportpng" type="button">Picture (.png)</button></div>
-      <label class="f" style="grid-template-columns:1fr 170px">3MF made for <select id="tmf"><option value="bambu">Bambu Studio / Orca</option><option value="standard">Other slicers</option></select></label>
-      <label class="f" style="grid-template-columns:1fr 170px">Filaments in my printer <select id="maxfil"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>12</option><option>16</option></select></label>
-      <label class="chk"><input type="checkbox" id="attach" checked> Keep the surface design attached to the letter and name</label>
-      <p id="status" role="status"></p>
-      <div id="slots"></div>
-      <p class="note" id="exportnote">The <b>.3mf</b> holds the letter, the name and each imported model as separate objects, lying flat and spaced apart. Badges and imported models are always separate objects. With the box above ticked, the surface design (such as the web) stays on the letter as a coloured part of it, and the name's back layer stays with the name.</p>
+    <section id="ordersec">
+      <h2>Order this letter</h2>
+      <div id="orderprice">—</div>
+      <p class="note" id="orderweight">Type a letter to begin.</p>
+      <button class="primary" id="addtocart" type="button" disabled>Add to cart</button>
+      <p class="note" id="orderstatus" role="status"></p>
+      <p class="note">Priced at <b>₹<span id="pergram">2.5</span> per gram</b> of printed filament. The final price is confirmed when you add it to the cart.</p>
     </section>
     <section>
+      <h2>Export</h2>
+      <p class="admin-only note"><span class="adminpill">Admin</span> Print file downloads are only shown to admins.</p>
+      <button class="primary admin-only" id="export" type="button">Download 3MF with separate parts</button>
+      <div class="row"><button id="exportall" class="admin-only" type="button">Everything (STL files too)</button><button id="exportpng" type="button">Picture (.png)</button></div>
+      <label class="f admin-only" style="grid-template-columns:1fr 170px">3MF made for <select id="tmf"><option value="bambu">Bambu Studio / Orca</option><option value="standard">Other slicers</option></select></label>
+      <label class="f admin-only" style="grid-template-columns:1fr 170px">Filaments in my printer <select id="maxfil"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>12</option><option>16</option></select></label>
+      <label class="chk admin-only"><input type="checkbox" id="attach" checked> Keep the surface design attached to the letter and name</label>
+      <p id="status" role="status"></p>
+      <div id="slots" class="admin-only"></div>
+      <p class="note admin-only" id="exportnote">The <b>.3mf</b> holds the letter, the name and each imported model as separate objects, lying flat and spaced apart. Badges and imported models are always separate objects. With the box above ticked, the surface design (such as the web) stays on the letter as a coloured part of it, and the name's back layer stays with the name.</p>
+    </section>
+    <section class="admin-only">
       <h2>Parts and filament</h2>
       <table id="parts"></table>
       <label class="f">Filament price per kg <input type="number" id="price" value="1000" min="0" step="50"></label>
@@ -1022,6 +1047,7 @@ function updateStats(){
   const other=parseFloat($("othercost").value)||0, margin=parseFloat($("margin").value)||0, mat=tot*0.4/1000*price, sell=Math.ceil((mat+other)*(1+margin/100)/10)*10;
   $("cost").innerHTML=list.length?`<b>${list.length} parts, ${tot.toFixed(0)} g</b> if printed solid in PLA. At about 15% infill expect roughly ${(tot*0.4).toFixed(0)} g, or <b>${mat.toFixed(0)}</b> in filament. With your other costs and margin, a selling price near <b>${sell}</b>. This is a rough guide; your slicer gives the real weight and time.`:"Type a letter to begin.";
   runChecks(list,plan);
+  if(window.__shop) window.__shop.update(tot,list.length);
 }
 
 /* ---------------- badges ---------------- */
@@ -1556,6 +1582,49 @@ $("loadfile").addEventListener("change",async e=>{ const f=e.target.files[0]; if
   catch(err){ setStatus("That file is not a design saved from this app.","bad"); } e.target.value=""; });
 $("newdesign").addEventListener("click",()=>{ for(const m of models.splice(0)){ root.remove(m.mesh); m.geo.dispose(); } renderModels();
   applyDesign({S:DEFAULTS,badges:[]}); setStatus("Started a new design.","good"); });
+// ---- Ved3D shop: admin check, live price and add to cart ----------------------
+(function shop(){
+  const API=(window.VED3D_API||"https://api.ved3dcreations.com")+"/api";
+  const SHOP="https://www.ved3dcreations.com";
+  let pricing={per_gram:2.5,fill_factor:0.4}, lastSolid=0, busy=false;
+  const out=$("orderstatus"), btn=$("addtocart");
+  const say=(html,cls)=>{ out.innerHTML=html; out.className="note"+(cls?" "+cls:""); };
+  const loginUrl=()=>SHOP+"/login?redirect="+encodeURIComponent(location.href);
+  function update(solid,parts){
+    lastSolid=solid;
+    if(!parts||solid<=0){ $("orderprice").textContent="—"; $("orderweight").textContent="Type a letter to begin."; btn.disabled=true; return; }
+    const grams=solid*pricing.fill_factor, price=Math.max(grams*pricing.per_gram,1);
+    $("orderprice").innerHTML=`₹${price.toFixed(2)} <small>estimated</small>`;
+    $("orderweight").innerHTML=`About <b>${grams.toFixed(0)} g</b> of filament · ${parts} part${parts>1?"s":""}`;
+    btn.disabled=busy;
+  }
+  window.__shop={update};
+  fetch(API+"/designs/me",{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(me=>{
+    pricing=me.pricing||pricing; $("pergram").textContent=pricing.per_gram;
+    if(me.is_admin) document.body.classList.add("is-admin");
+    $("whoami").innerHTML=`Hi ${esc(me.name||"there")}${me.is_admin?' <span class="adminpill">Admin</span>':""}`;
+    if(typeof updateStats==="function") updateStats();
+  }).catch(status=>{ if(status===401) say(`Please <a href="${loginUrl()}">log in</a> to order.`,"warn"); });
+  async function preview(){ renderer.render(scene,camera); return await new Promise(r=>canvas.toBlob(r,"image/png")); }
+  btn.addEventListener("click",async()=>{
+    if(busy||!allParts().length) return;
+    busy=true; btn.disabled=true; say("Preparing your design…");
+    try{
+      const pkg=await buildZip(), form=new FormData();
+      form.append("package",pkg.blob,"design.zip");
+      form.append("design",new Blob([JSON.stringify(serialise())],{type:"application/json"}),"design.json");
+      const png=await preview(); if(png) form.append("preview",png,"preview.png");
+      form.append("add_to_cart","true");
+      say("Adding to your cart…");
+      const r=await fetch(API+"/designs",{method:"POST",body:form,credentials:"include"});
+      const data=await r.json().catch(()=>({}));
+      if(r.status===401){ say(`Your session ended. <a href="${loginUrl()}">Log in again</a> — your design is kept on this device.`,"warn"); remember(); return; }
+      if(!r.ok) throw new Error(data.detail||"Could not add to cart");
+      say(`✓ Added to cart for <b>₹${Number(data.price).toFixed(2)}</b> (${Math.round(data.grams)} g). <a href="${SHOP}/cart">Go to cart →</a>`,"good");
+    }catch(err){ say(esc(err.message||"Could not add to cart. Try again."),"bad"); }
+    finally{ busy=false; btn.disabled=!allParts().length; }
+  });
+})();
 window.__forge={S,serialise,applyDesign,slotPlan,exportGroups,assembledGroup,buildBambu3MF,buildStd3MF,filamentSlots,build3MFOnly,assembledParts,applyTheme,models,badges,exportParts,buildZip,generate,parse3MF,build3MF,parseSTL,stlBinary,addBadge,get P(){return P;}};
 resize();
 let restored=false;
