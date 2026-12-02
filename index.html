@@ -148,6 +148,9 @@ body.is-admin .customer-only{display:none!important}
 #orderprice small{font-size:13px;font-weight:500;color:var(--muted)}
 #orderstatus a{color:var(--accent);font-weight:600}
 </style>
+<!-- Google Analytics 4 (same property as the main shop) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-30Z4C65Q79"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-30Z4C65Q79');</script>
 </head>
 <body>
 <header class="top">
@@ -263,6 +266,8 @@ body.is-admin .customer-only{display:none!important}
       <textarea id="ordernote" maxlength="300" placeholder="Gift message, delivery date, anything we should know…"></textarea>
       <button class="primary" id="addtocart" type="button" disabled>Add to cart</button>
       <p class="note" id="orderstatus" role="status"></p>
+      <p class="note" id="delivery"></p>
+      <button type="button" id="sharedesign">📲 Share on WhatsApp</button>
       <p class="note">Priced at <b>₹<span id="pergram">2.5</span> per gram</b> of printed filament. The final price is confirmed when you add it to the cart.</p>
     </section>
     <section>
@@ -1839,6 +1844,28 @@ $("newdesign").addEventListener("click",()=>{ for(const m of models.splice(0)){ 
   const say=(html,cls)=>{ out.innerHTML=html; out.className="note"+(cls?" "+cls:""); };
   const loginUrl=()=>SHOP+"/login?redirect="+encodeURIComponent(location.href);
   const rupees=v=>"₹"+v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const track=(name,params)=>{ try{ if(typeof gtag==="function") gtag("event",name,params||{}); }catch(e){} };
+
+  // Delivery estimate: custom prints dispatch in ~3 working days, then 3-6 days by courier.
+  const DISPATCH_WORKING_DAYS=3, TRANSIT_DAYS=[3,6];
+  function addWorkingDays(d,n){ d=new Date(d); while(n>0){ d.setDate(d.getDate()+1); if(d.getDay()!==0) n--; } return d; } // Sundays off
+  function deliveryText(){ const ship=addWorkingDays(new Date(),DISPATCH_WORKING_DAYS), f=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+    const a=new Date(ship), b=new Date(ship); a.setDate(a.getDate()+TRANSIT_DAYS[0]); b.setDate(b.getDate()+TRANSIT_DAYS[1]);
+    return `🚚 Estimated delivery <b>${f(a)} – ${f(b)}</b>`; }
+  $("delivery").innerHTML=deliveryText();
+
+  // Theme choices tell us which themes customers like.
+  const baseApplyTheme=applyTheme;
+  applyTheme=function(k){ baseApplyTheme(k); track("select_theme",{theme:k,theme_name:(THEMES[k]||{}).name}); };
+
+  // Share the design: the picture itself where the device supports it, otherwise a WhatsApp link.
+  $("sharedesign").addEventListener("click",async()=>{
+    const url="https://www.ved3dcreations.com/letter-studio", label=[S.letter.trim(),S.name.trim()].filter(Boolean).join(" · ")||"my letter";
+    const text=`Look what I designed at Ved3D Letter Studio — ${label}! Make yours: ${url}`;
+    track("share",{method:"whatsapp",content_type:"letter_design"});
+    try{ const png=await preview(), file=png&&new File([png],"my-ved3d-letter.png",{type:"image/png"});
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener"); });
   let loaded=false; const hideLoading=()=>{ if(!loaded){ loaded=true; $("loading").classList.add("done"); } };
   setTimeout(hideLoading,20000); // never leave the overlay up if something is slow
 
@@ -1900,6 +1927,7 @@ $("newdesign").addEventListener("click",()=>{ for(const m of models.splice(0)){ 
       const data=await r.json().catch(()=>({}));
       if(r.status===401){ say(`Your session ended. <a href="${loginUrl()}">Log in again</a> — your design is kept on this device.`,"warn"); remember(); return; }
       if(!r.ok) throw new Error(data.detail||"Could not add to cart");
+      track("add_to_cart",{currency:"INR",value:Number(data.price)*(data.quantity||qty),items:[{item_id:"design-"+data.id,item_name:data.name,item_category:"Custom letter",price:Number(data.price),quantity:data.quantity||qty}]});
       say(`✓ Added ${data.quantity>1?data.quantity+" × ":""}for <b>${rupees(Number(data.price))}</b> each (${Math.round(data.grams)} g). <a href="${SHOP}/cart">Go to cart →</a>`,"good");
       $("mbinfo").innerHTML=`✓ Added · <a href="${SHOP}/cart" style="color:var(--accent2)">Go to cart →</a>`;
     }catch(err){ say(esc(err.message||"Could not add to cart. Try again."),"bad"); }
