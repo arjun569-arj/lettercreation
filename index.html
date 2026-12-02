@@ -89,8 +89,55 @@ input[type=file]{display:none}
   #stage{height:70vw;min-height:320px;order:-1}
   .rail{overflow:visible;border:0!important}
 }
+/* ---- Ved3D brand + customer studio ---- */
+:root{--accent:#8b5cf6;--accent-ink:#ffffff;--accent2:#ec4899}
+header.top h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff;box-shadow:0 6px 22px -6px rgba(139,92,246,.65);transition:transform .15s,box-shadow .15s,opacity .15s}
+button.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 28px -6px rgba(236,72,153,.6)}
+button.primary:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.steps{position:sticky;top:-14px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;margin:-14px -16px 0;padding:12px 16px 10px;background:linear-gradient(var(--panel) 80%,transparent)}
+.steps button{flex:1;min-width:0;padding:6px 4px;font-size:12px;border-radius:99px;white-space:nowrap}
+.steps b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;margin-right:4px;font-size:10.5px;background:var(--panel2);color:var(--muted)}
+.steps button[aria-pressed=true] b{background:rgba(255,255,255,.25);color:#fff}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sizes button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;line-height:1.1}
+.sizes button b{font-size:15px}
+.sizes button small{font-size:11px;opacity:.8}
+.qtyrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.qty button{border:0;border-radius:0;width:34px;padding:6px 0;font-size:16px}
+.qty output{min-width:30px;text-align:center;font-weight:700}
+#ordernote{width:100%;min-height:58px;resize:vertical;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.4 var(--body)}
+#ordernote:focus{outline:2px solid var(--accent);outline-offset:1px}
+#orderblock{margin:0}
+#stage{position:relative}
+#loading{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .5s}
+#loading.done{opacity:0;pointer-events:none}
+#loading i{width:46px;height:46px;border-radius:50%;border:4px solid var(--panel2);border-top-color:var(--accent);border-right-color:var(--accent2);animation:ltfspin .9s linear infinite}
+#loading p{margin:0;color:var(--muted);font-size:14px}
+@keyframes ltfspin{to{transform:rotate(360deg)}}
+#mobilebar{display:none}
+@media (max-width:1050px){
+  #mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(20,23,28,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  #mobilebar .mp{flex:1;min-width:0;line-height:1.15}
+  #mobilebar .mp b{font-size:20px;display:block}
+  #mobilebar .mp small{color:var(--muted);font-size:12px}
+  #mobilebar button{padding:12px 18px;font-size:15px}
+  body{padding-bottom:78px}
+  .steps{top:0;margin:0 -16px}
+}
+/* sections land below the sticky step bar when jumped to */
+.rail section{scroll-margin-top:64px}
+@media (min-width:1051px){ .steps b{display:none} .steps button{padding:6px 2px} }
+@media (max-width:1050px){
+  #viewbtns{gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+  #viewbtns button{padding:5px 9px;font-size:12px;line-height:1.2}
+  #dims{font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){ #loading i{animation-duration:3s} button.primary{transition:none} }
 /* Ved3D shop: admin-only controls stay hidden unless the API confirms an admin */
 body:not(.is-admin) .admin-only{display:none!important}
+body.is-admin .customer-only{display:none!important}
 .shopbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
 .shopbar a{color:var(--text);text-decoration:none;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px}
 .shopbar a:hover{border-color:var(--accent)}
@@ -104,8 +151,8 @@ body:not(.is-admin) .admin-only{display:none!important}
 </head>
 <body>
 <header class="top">
-  <h1>Themed Letter <span>Forge</span></h1>
-  <p>A standing initial with a name across the front, plus badges and figures. Design it here and order it printed.</p>
+  <h1>Ved3D <span>Letter Studio</span></h1>
+  <p>Design a personalised 3D printed letter: pick a letter, add a name, choose a theme, and we print it for you.</p>
   <nav class="shopbar" aria-label="Ved3D shop">
     <span class="who" id="whoami"></span>
     <a href="https://www.ved3dcreations.com/cart">🛒 Cart</a>
@@ -114,6 +161,13 @@ body:not(.is-admin) .admin-only{display:none!important}
 </header>
 <main>
   <div class="rail left">
+    <nav class="steps" id="steps" aria-label="Design steps">
+      <button type="button" data-go="sec-letter" aria-pressed="true"><b>1</b>Letter</button>
+      <button type="button" data-go="sec-name"><b>2</b>Name</button>
+      <button type="button" data-go="sec-theme"><b>3</b>Theme</button>
+      <button type="button" data-go="sec-colours"><b>4</b>Colours</button>
+      <button type="button" data-go="ordersec"><b>5</b>Order</button>
+    </nav>
     <section>
       <h2>Product</h2>
       <div class="themes" id="products" style="grid-template-columns:1fr 1fr">
@@ -130,15 +184,21 @@ body:not(.is-admin) .admin-only{display:none!important}
         <p class="note">The cup stands behind the letter, so the letter and name form the front. Print the cup upright and glue the letter to its flat front. With the base plate on, the letter stands on a plate that is part of the cup, which lines it up and gives more area to glue. Cut-outs skip the flat front so the letter has a solid wall to sit on. Colour bands change by height, so they print with a filament change at those layers.</p>
       </div>
     </section>
-    <section>
+    <section id="sec-letter">
       <h2>Initial letter</h2>
       <input type="text" id="letter" class="big" value="M" maxlength="6" aria-label="Initial letter">
+      <div class="sizes" id="sizes" role="group" aria-label="Letter size">
+        <button type="button" data-h="100"><b>S</b><small>10 cm</small></button>
+        <button type="button" data-h="150"><b>M</b><small>15 cm</small></button>
+        <button type="button" data-h="200"><b>L</b><small>20 cm</small></button>
+        <button type="button" data-h="250"><b>XL</b><small>25 cm</small></button>
+      </div>
       <label class="f" style="grid-template-columns:50px 1fr">Font <select id="lfont"></select></label>
       <div class="stack" id="fields-letter"></div>
       <label class="chk"><input type="checkbox" id="split"> Two-colour letter (top and bottom parts)</label>
       <div class="stack" id="fields-split" hidden></div>
     </section>
-    <section>
+    <section id="sec-name">
       <h2>Name</h2>
       <input type="text" id="name" class="big" value="Madhav" maxlength="24" aria-label="Name">
       <label class="f" style="grid-template-columns:50px 1fr">Font <select id="nfont"></select></label>
@@ -154,7 +214,7 @@ body:not(.is-admin) .admin-only{display:none!important}
       <div class="stack" id="fields-cut"></div>
       <p class="note" id="cutnote">The slot follows the name's outline where it crosses the letter. The name drops in and still stands proud of the face.</p>
     </section>
-    <section>
+    <section id="sec-theme">
       <h2>Theme</h2>
       <button id="surprise" type="button">Surprise me</button>
       <div class="themes" id="themes"></div>
@@ -169,7 +229,7 @@ body:not(.is-admin) .admin-only{display:none!important}
         <button id="shuffle" type="button">Shuffle pattern</button>
       </div>
     </section>
-    <section>
+    <section id="sec-colours">
       <h2>Colours</h2>
       <div class="palettes" id="palettes"></div>
       <div class="colors" id="colors"></div>
@@ -182,9 +242,10 @@ body:not(.is-admin) .admin-only{display:none!important}
   </div>
 
   <div id="stage">
+    <div id="loading" role="status"><i></i><p>Preparing your studio…</p></div>
     <canvas id="view"></canvas>
     <div id="dims"></div><div id="standnote"></div>
-    <div id="viewbtns"><button id="vstand" type="button" aria-pressed="true">Standing</button><button id="vflat" type="button" aria-pressed="false">Flat</button><button id="vname" type="button" aria-pressed="true">Name shown</button><button id="vspin" type="button" aria-pressed="false">Spin</button></div>
+    <div id="viewbtns"><button id="vstand" type="button" aria-pressed="true">Standing</button><button id="vflat" type="button" aria-pressed="false">Flat</button><button id="vname" type="button" aria-pressed="true">Name shown</button><button id="vspin" type="button" aria-pressed="false">Spin</button><button id="vfx" type="button" aria-pressed="true" title="Animated theme scenery (preview only, not printed)">✨ Effects</button></div>
     <div id="hint">Drag to rotate. Scroll to zoom. Right-drag to pan.</div>
   </div>
 
@@ -193,6 +254,13 @@ body:not(.is-admin) .admin-only{display:none!important}
       <h2>Order this letter</h2>
       <div id="orderprice">—</div>
       <p class="note" id="orderweight">Type a letter to begin.</p>
+      <p class="note warn" id="orderblock" hidden></p>
+      <div class="qtyrow">
+        <span class="note">Quantity</span>
+        <span class="qty"><button type="button" id="qtyminus" aria-label="Fewer">−</button><output id="qtyval">1</output><button type="button" id="qtyplus" aria-label="More">+</button></span>
+      </div>
+      <label class="note" for="ordernote">Note for us <small>(optional)</small></label>
+      <textarea id="ordernote" maxlength="300" placeholder="Gift message, delivery date, anything we should know…"></textarea>
       <button class="primary" id="addtocart" type="button" disabled>Add to cart</button>
       <p class="note" id="orderstatus" role="status"></p>
       <p class="note">Priced at <b>₹<span id="pergram">2.5</span> per gram</b> of printed filament. The final price is confirmed when you add it to the cart.</p>
@@ -201,7 +269,7 @@ body:not(.is-admin) .admin-only{display:none!important}
       <h2>Export</h2>
       <p class="admin-only note"><span class="adminpill">Admin</span> Print file downloads are only shown to admins.</p>
       <button class="primary admin-only" id="export" type="button">Download 3MF with separate parts</button>
-      <div class="row"><button id="exportall" class="admin-only" type="button">Everything (STL files too)</button><button id="exportpng" type="button">Picture (.png)</button></div>
+      <div class="row"><button id="exportall" class="admin-only" type="button">Everything (STL files too)</button><button id="exportpng" type="button">Download picture</button></div>
       <label class="f admin-only" style="grid-template-columns:1fr 170px">3MF made for <select id="tmf"><option value="bambu">Bambu Studio / Orca</option><option value="standard">Other slicers</option></select></label>
       <label class="f admin-only" style="grid-template-columns:1fr 170px">Filaments in my printer <select id="maxfil"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>12</option><option>16</option></select></label>
       <label class="chk admin-only"><input type="checkbox" id="attach" checked> Keep the surface design attached to the letter and name</label>
@@ -219,14 +287,16 @@ body:not(.is-admin) .admin-only{display:none!important}
     </section>
     <section>
       <h2>Print check</h2>
-      <label class="f">Printer bed size <small>mm</small> <input type="number" id="bed" value="256" min="100" max="600" step="1"></label>
+      <p class="note">We check that your design fits our printer and prints cleanly.</p>
+      <label class="f admin-only">Printer bed size <small>mm</small> <input type="number" id="bed" value="256" min="100" max="600" step="1"></label>
       <div class="stack" id="checks"></div>
     </section>
     <section>
       <h2>Designs</h2>
       <div class="row"><button id="savedesign" type="button">Save design</button><label class="btn" for="loadfile">Load design</label><input type="file" id="loadfile" accept=".json,application/json"></div>
       <button id="newdesign" type="button">Start a new design</button>
-      <p class="note">Your current design is remembered in this browser. Save it as a file to keep one per customer. Imported models and image badges are not stored, so add those again after loading.</p>
+      <p class="note customer-only">Your design is saved in this browser automatically. Use <b>Save design</b> to keep a copy or share it with us.</p>
+      <p class="note admin-only">Your current design is remembered in this browser. Save it as a file to keep one per customer. Imported models and image badges are not stored, so add those again after loading.</p>
     </section>
     <section>
       <h2>Badges</h2>
@@ -239,16 +309,20 @@ body:not(.is-admin) .admin-only{display:none!important}
       <button id="replace" type="button">Move all badges back onto the letter</button>
       <div class="stack" id="badges"></div>
     </section>
-    <section>
+    <section class="admin-only">
       <h2>Figures and models</h2>
       <div class="row"><label class="btn" for="modelfile">Add STL or 3MF</label><input type="file" id="modelfile" accept=".stl,.3mf" multiple></div>
       <p class="note">Download the file yourself from MakerWorld or another site, then add it here. Record its licence so the log shows what you may sell. Each model gets a matching socket cut into the letter, using the same clearance as the name slot, so it locates itself when you glue it. Rotation only poses the model; its part downloads in the original print orientation.</p>
       <div class="stack" id="models"></div>
     </section>
-    <p class="legal">Selling prints of characters, logos or names owned by a studio needs a licence from the owner. Check the licence of every model, image and font you load.</p>
+    <p class="legal admin-only">Selling prints of characters, logos or names owned by a studio needs a licence from the owner. Check the licence of every model, image and font you load.</p>
   </div>
 </main>
 
+<div id="mobilebar" aria-label="Order">
+  <div class="mp"><b id="mbprice">—</b><small id="mbinfo">Type a letter to begin</small></div>
+  <button class="primary" id="mbadd" type="button" disabled>Add to cart</button>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 "use strict";
@@ -391,7 +465,7 @@ for(const [k,t] of Object.entries(THEMES)){
   b.addEventListener("click",()=>applyTheme(k)); $(t.group==="cricket"?"themes-cricket":"themes").appendChild(b);
 }
 function applyTheme(k){
-  const t=THEMES[k]; S.theme=k;
+  const t=THEMES[k]; S.theme=k; if(typeof fx!=="undefined") fx.theme(k,true);
   document.querySelectorAll("#themes button, #themes-cricket button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));
   if(t.colors){ const [l,b2,n,pt]=t.colors, set={letter:l,split:b2,name:n,pattern:pt,cup:b2,cup2:[pt,n,l].find(c=>c.toLowerCase()!==b2.toLowerCase())||"#f4f4f4",nameback:[pt,b2].find(c=>c.toLowerCase()!==n.toLowerCase())||(parseInt(n.slice(1,3),16)+parseInt(n.slice(3,5),16)+parseInt(n.slice(5,7),16)>380?"#16181d":"#ffffff")};
     for(const c in set){ S.colors[c]=set[c]; $("c-"+c).value=set[c]; } }
@@ -778,7 +852,7 @@ function resize(){
 }
 new ResizeObserver(resize).observe($("stage"));
 let spin=false;
-(function loop(){ if(spin){ orbit.th+=0.006; placeCamera(); } if(dirty){renderer.render(scene,camera);dirty=false;} requestAnimationFrame(loop); })();
+(function loop(){ if(spin){ orbit.th+=0.006; placeCamera(); } if(typeof fx!=="undefined"&&fx.tick()) dirty=true; if(dirty){renderer.render(scene,camera);dirty=false;} requestAnimationFrame(loop); })();
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey}; canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",e=>{
@@ -799,6 +873,180 @@ function setView(v){
 }
 $("vstand").addEventListener("click",()=>setView("stand"));
 $("vspin").addEventListener("click",()=>{ spin=!spin; $("vspin").setAttribute("aria-pressed",spin); });
+// ---- Theme scenery: animated surroundings in the 3D preview only (never exported) ----
+var fx=(function(){ // var (not const): the render loop above checks it before this line runs
+  const group=new THREE.Group(); scene.add(group);
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on=!reduce; try{ const v=localStorage.getItem("ltf-fx"); if(v!==null) on=v==="1"; }catch(e){}
+  let current=null, items=[], s=150, built=0, reveal=null;
+  const T0=performance.now(), now=()=>(performance.now()-T0)/1000, rnd=(a,b)=>a+Math.random()*(b-a);
+  const col=c=>new THREE.Color(c);
+  const center=()=>new THREE.Vector3(0,0,S.view==="stand"?bounds.h/2:S.lthick/2);
+  const texCache={};
+  function tex(kind,color){ const key=kind+color; if(texCache[key]) return texCache[key];
+    const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d");
+    if(kind==="glow"){ const r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(0.35,"rgba(255,255,255,.45)"); r.addColorStop(1,"rgba(255,255,255,0)"); g.fillStyle=r; g.fillRect(0,0,64,64); }
+    else if(kind==="heart"){ g.fillStyle=color; g.beginPath(); g.moveTo(32,54); g.bezierCurveTo(6,36,6,10,22,10); g.bezierCurveTo(29,10,32,16,32,20); g.bezierCurveTo(32,16,35,10,42,10); g.bezierCurveTo(58,10,58,36,32,54); g.fill(); }
+    else if(kind==="bubble"){ g.strokeStyle="rgba(255,255,255,.85)"; g.lineWidth=3; g.beginPath(); g.arc(32,32,26,0,7); g.stroke(); g.fillStyle="rgba(255,255,255,.18)"; g.fill(); g.fillStyle="rgba(255,255,255,.9)"; g.beginPath(); g.arc(22,22,5,0,7); g.fill(); }
+    else if(kind==="note"){ g.fillStyle=color; g.font="bold 52px serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(Math.random()<0.5?"♪":"♫",32,34); }
+    else if(kind==="spark"){ g.fillStyle="#fff"; g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?6:30; g.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r); } g.fill(); }
+    return texCache[key]=new THREE.CanvasTexture(c); }
+  const additive=(map,color,opacity=1)=>new THREE.SpriteMaterial({map,color:col(color),transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});
+  function add(obj,update){ group.add(obj); items.push({obj,update}); return obj; }
+  function dispose(o){ o.traverse(x=>{ if(x.geometry) x.geometry.dispose(); const m=x.material; if(m) (Array.isArray(m)?m:[m]).forEach(mm=>mm.dispose()); }); }
+  function clear(){ for(const it of items){ group.remove(it.obj); dispose(it.obj); } items=[]; }
+
+  // ---------- building blocks ----------
+  function starfield(n,color){ const pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){ pos[i*3]=rnd(-3,3)*s; pos[i*3+1]=rnd(1.2,3)*s; pos[i*3+2]=rnd(-0.2,2.6)*s; }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    const layers=[0,1].map(k=>new THREE.Points(geo.clone(),new THREE.PointsMaterial({color:col(color),size:k?2.4:1.6,transparent:true,depthWrite:false})));
+    layers.forEach((p,k)=>add(p,t=>{ p.material.opacity=0.45+0.4*Math.sin(t*(1.7+k)+k*2); })); geo.dispose(); }
+  function moon(color,x=-1.15,z=1.15){ const m=new THREE.Mesh(new THREE.CircleGeometry(0.2*s,48),new THREE.MeshBasicMaterial({color:col(color)}));
+    m.position.set(x*s,2.4*s,z*s); m.rotation.x=Math.PI/2; add(m,null);
+    const glow=new THREE.Sprite(additive(tex("glow"),color,0.55)); glow.position.copy(m.position); glow.position.y-=1; glow.scale.setScalar(1.1*s);
+    add(glow,t=>{ glow.material.opacity=0.45+0.08*Math.sin(t*0.8); }); }
+  function skyline(dark,lit){ const g=new THREE.Group(), wins=[]; let x=-2.6*s;
+    while(x<2.6*s){ const w=rnd(0.18,0.42)*s, h=rnd(0.35,1.2)*s, y=rnd(1.55,1.9)*s;
+      const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.2*s,h),new THREE.MeshBasicMaterial({color:col(dark)})); b.position.set(x+w/2,y,h/2); g.add(b);
+      for(let k=0;k<Math.floor(w*h/(s*s)*40);k++) wins.push(x+rnd(0.1,0.9)*w,y-0.101*s,rnd(0.08,0.92)*h);
+      x+=w+rnd(0.01,0.06)*s; }
+    const pts=new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(wins),3)),
+      new THREE.PointsMaterial({color:col(lit),size:2.2,transparent:true,depthWrite:false})); g.add(pts);
+    add(g,t=>{ pts.material.opacity=0.75+0.25*Math.sin(t*3.1)*Math.sin(t*1.3); }); }
+  function searchlight(color){ const beam=new THREE.Mesh(new THREE.ConeGeometry(0.28*s,3.2*s,32,1,true),
+      new THREE.MeshBasicMaterial({color:col(color),transparent:true,opacity:0.09,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    beam.geometry.translate(0,-1.6*s,0); const pivot=new THREE.Group(); pivot.position.set(0.9*s,1.8*s,0); pivot.add(beam);
+    add(pivot,t=>{ beam.rotation.x=Math.PI+0.25; pivot.rotation.y=Math.sin(t*0.35)*0.7; }); }
+  function bat(color){ const g=new THREE.Group(), mat=new THREE.MeshBasicMaterial({color:col(color),side:THREE.DoubleSide});
+    const sh=new THREE.Shape(); sh.moveTo(0,0.05); sh.lineTo(0.35,0.18); sh.lineTo(0.62,0.1); sh.lineTo(0.55,-0.02); sh.lineTo(0.42,0.02); sh.lineTo(0.33,-0.08); sh.lineTo(0.2,-0.02); sh.lineTo(0,-0.06);
+    const wg=new THREE.ShapeGeometry(sh); wg.scale(0.2*s,0.2*s,1);
+    const L=new THREE.Mesh(wg,mat), R=new THREE.Mesh(wg,mat); R.scale.x=-1; // wings lie flat: span along x, body points along y
+    const wl=new THREE.Group(), wr=new THREE.Group(); wl.add(L); wr.add(R);
+    const body=new THREE.Mesh(new THREE.SphereGeometry(0.03*s,10,8),mat); body.scale.set(1,1.9,1);
+    const ears=new THREE.Mesh(new THREE.ConeGeometry(0.012*s,0.035*s,4),mat); ears.position.set(0,0.06*s,0.015*s); ears.rotation.x=-Math.PI/2; body.add(ears);
+    g.add(wl,wr,body); return {g,wl,wr}; }
+  function bats(n,color){ for(let i=0;i<n;i++){ const b=bat(color), r=rnd(0.75,1.5)*s, zc=rnd(0.55,1.6)*s, sp=rnd(0.35,0.7)*(Math.random()<0.5?-1:1), ph=rnd(0,6.3), fl=rnd(11,16);
+      add(b.g,t=>{ const a=ph+t*sp, c=center(); b.g.position.set(c.x+Math.cos(a)*r, c.y+Math.sin(a)*r*0.75, zc+Math.sin(t*1.3+ph)*0.12*s);
+        b.g.rotation.z=a+(sp>0?0:Math.PI); const f=Math.sin(t*fl+ph)*0.9; b.wl.rotation.y=f; b.wr.rotation.y=-f; }); } }
+  function web(color,cx=0,cy=1.45,cz=1.0,R=1.5,spokes=14){ const pts=[], C=new THREE.Vector3(cx*s,cy*s,cz*s), rings=9, ang=k=>k/spokes*Math.PI*2+0.1, dew=[];
+    for(let k=0;k<spokes;k++){ const a=ang(k); pts.push(C.x,C.y,C.z, C.x+Math.cos(a)*R*s,C.y,C.z+Math.sin(a)*R*s); }
+    for(let r=1;r<=rings;r++){ const rr=R*s*r/(rings+0.4);
+      for(let k=0;k<spokes;k++){ const a1=ang(k), a2=ang(k+1), sag=0.9, am=(a1+a2)/2;
+        const p1=[C.x+Math.cos(a1)*rr,C.z+Math.sin(a1)*rr], p2=[C.x+Math.cos(a2)*rr,C.z+Math.sin(a2)*rr], pm=[C.x+Math.cos(am)*rr*sag,C.z+Math.sin(am)*rr*sag];
+        pts.push(p1[0],C.y,p1[1], pm[0],C.y,pm[1], pm[0],C.y,pm[1], p2[0],C.y,p2[1]); if(Math.random()<0.35) dew.push(pm[0],C.y-0.5,pm[1]); } }
+    const g=new THREE.Group();
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(pts),3)),new THREE.LineBasicMaterial({color:col(color),transparent:true,opacity:0.5})));
+    const d=new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(dew),3)),new THREE.PointsMaterial({color:0xffffff,size:2.6,transparent:true,depthWrite:false})); g.add(d);
+    add(g,t=>{ g.rotation.y=Math.sin(t*0.6)*0.03; d.material.opacity=0.5+0.5*Math.abs(Math.sin(t*2.2)); }); }
+  function spider(color,mark){ const g=new THREE.Group(), mat=new THREE.MeshStandardMaterial({color:col(color),roughness:0.35,metalness:0.3});
+    const abd=new THREE.Mesh(new THREE.SphereGeometry(0.085*s,20,16),mat); abd.scale.set(1,0.85,1.25); abd.position.z=0.08*s; g.add(abd);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(0.05*s,16,12),mat); head.position.z=-0.03*s; g.add(head);
+    const red=new THREE.MeshBasicMaterial({color:col(mark)});
+    const hour=new THREE.Mesh(new THREE.ConeGeometry(0.03*s,0.05*s,3),red); hour.position.set(0,-0.073*s,0.1*s); hour.rotation.x=Math.PI/2; g.add(hour);
+    const hour2=hour.clone(); hour2.position.z=0.055*s; hour2.rotation.x=-Math.PI/2; g.add(hour2);
+    [-1,1].forEach(sx=>{ const eye=new THREE.Mesh(new THREE.SphereGeometry(0.012*s,8,6),red); eye.position.set(sx*0.018*s,-0.042*s,-0.045*s); g.add(eye); });
+    const legs=[]; for(let i=0;i<8;i++){ const side=i<4?1:-1, k=i%4, a=(k-1.5)*0.5;
+      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(side*0.03*s,0,-0.02*s),new THREE.Vector3(side*0.13*s,Math.sin(a)*0.07*s,0.06*s),new THREE.Vector3(side*0.21*s,Math.sin(a)*0.15*s,-0.08*s)]);
+      const leg=new THREE.Mesh(new THREE.TubeGeometry(curve,12,0.008*s,6,false),mat); g.add(leg); legs.push(leg); }
+    const thread=new THREE.Line(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.9}));
+    add(thread,null); const top=2.4*s;
+    add(g,t=>{ const c=center(), x=c.x+Math.max(bounds.w,60)*0.68, y=c.y-0.2*s, z=Math.max(bounds.h,60)*(0.95+0.28*Math.sin(t*0.7)); // bob around the letter's upper half
+      g.position.set(x,y,z); g.rotation.z=Math.sin(t*0.9)*0.5; legs.forEach((l,i)=>{ l.rotation.y=Math.sin(t*5+i)*0.08; });
+      const p=thread.geometry.attributes.position; p.setXYZ(0,x,y,top); p.setXYZ(1,x,y,z+0.16*s); p.needsUpdate=true; }); }
+  function fallers(n,colors,opts={}){ // confetti, leaves, snow: falling pieces that tumble
+    const geo=opts.shape==="leaf"?(()=>{ const sh=new THREE.Shape(); sh.moveTo(0,-0.5); sh.quadraticCurveTo(0.45,0,0,0.5); sh.quadraticCurveTo(-0.45,0,0,-0.5); return new THREE.ShapeGeometry(sh); })()
+      :opts.shape==="snow"?new THREE.CircleGeometry(0.5,8):new THREE.PlaneGeometry(1,0.55);
+    const mesh=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:opts.shape==="snow",opacity:0.9}),n);
+    const P=[], m=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(), sc=new THREE.Vector3(), v=new THREE.Vector3(), size=(opts.size||0.035)*s;
+    for(let i=0;i<n;i++){ P.push({x:rnd(-1.8,1.8)*s,y:rnd(-1.2,1.6)*s,z:rnd(0,2.6)*s,vz:rnd(0.18,0.4)*s*(opts.speed||1),rx:rnd(0,6),ry:rnd(0,6),wr:rnd(1,3),sz:size*rnd(0.7,1.3)});
+      mesh.setColorAt(i,col(colors[i%colors.length])); }
+    mesh.instanceColor.needsUpdate=true; let last=now();
+    add(mesh,t=>{ const dt=Math.min(0.05,t-last); last=t;
+      for(let i=0;i<n;i++){ const p=P[i]; p.z-=p.vz*dt; if(p.z<-0.1*s){ p.z=2.6*s; p.x=rnd(-1.8,1.8)*s; }
+        e.set(p.rx+t*p.wr,p.ry+t*p.wr*0.7,0); q.setFromEuler(e); v.set(p.x+Math.sin(t*p.wr+i)*0.08*s,p.y,p.z); sc.setScalar(p.sz);
+        m.compose(v,q,sc); mesh.setMatrixAt(i,m); }
+      mesh.instanceMatrix.needsUpdate=true; }); }
+  function risers(n,kind,colors,size=0.07){ // hearts, bubbles, notes, sparkles drifting upwards
+    for(let i=0;i<n;i++){ const c=colors[i%colors.length], spr=new THREE.Sprite(kind==="spark"?additive(tex("spark"),c):new THREE.SpriteMaterial({map:tex(kind,c),transparent:true,depthWrite:false}));
+      const x=rnd(-1.4,1.4)*s, y=rnd(-0.6,1.0)*s, sp=rnd(0.12,0.28)*s, ph=rnd(0,1), sz=size*s*rnd(0.7,1.3);
+      add(spr,t=>{ const k=(t*sp/(2.4*s)+ph)%1; spr.position.set(x+Math.sin(t*1.5+i)*0.1*s,y,k*2.4*s);
+        spr.material.opacity=Math.sin(k*Math.PI)*(kind==="spark"?0.9:0.85); spr.scale.setScalar(sz*(kind==="spark"?0.6+0.4*Math.abs(Math.sin(t*3+i)):1)); }); } }
+  function burst(colors){ const sh=new THREE.Shape(), N=24; for(let i=0;i<N*2;i++){ const a=i/(N*2)*Math.PI*2, r=i%2?0.72:1.05; const p=[Math.cos(a)*r,Math.sin(a)*r]; i?sh.lineTo(...p):sh.moveTo(...p); }
+    const g=new THREE.Group(); [[colors[0],1],[colors[1]||"#ffffff",0.72]].forEach(([c,k],j)=>{ const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:col(c),side:THREE.DoubleSide}));
+      m.scale.setScalar(k*0.62*s); m.rotation.x=Math.PI/2; m.position.y=j*-0.5; g.add(m); });
+    // the camera looks from the front-right, so shift left to appear centred behind the letter
+    g.position.set(-0.38*s,0.85*s,0.72*s); add(g,t=>{ g.children[0].rotation.z=t*0.12; g.children[1].rotation.z=-t*0.18; /* spin flat, in the burst's own plane */ g.scale.setScalar(1+0.04*Math.sin(t*4)); }); }
+  function planet(color,ring){ const g=new THREE.Group(), p=new THREE.Mesh(new THREE.SphereGeometry(0.15*s,32,24),new THREE.MeshStandardMaterial({color:col(color),roughness:0.8}));
+    const r=new THREE.Mesh(new THREE.RingGeometry(0.21*s,0.31*s,64),new THREE.MeshBasicMaterial({color:col(ring),side:THREE.DoubleSide,transparent:true,opacity:0.7})); r.rotation.x=1.2;
+    g.add(p,r); add(g,t=>{ g.position.set(-1.35*s+Math.cos(t*0.12)*0.5*s,2.8*s+Math.sin(t*0.12)*0.3*s,1.15*s); p.rotation.z=t*0.3; }); }
+  function shootingStars(){ const line=new THREE.Line(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3)),
+      new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0})); let next=2, start=0, a=[0,0,0];
+    add(line,t=>{ if(t>next){ start=t; next=t+rnd(3,7); a=[rnd(-1.5,0.5)*s,2*s,rnd(1.6,2.4)*s]; }
+      const k=(t-start)/0.9, p=line.geometry.attributes.position; line.material.opacity=k<1?Math.sin(k*Math.PI):0;
+      const hx=a[0]+k*1.4*s, hz=a[2]-k*0.7*s; p.setXYZ(0,hx,a[1],hz); p.setXYZ(1,hx-0.35*s,a[1],hz+0.18*s); p.needsUpdate=true; }); }
+  function rain(n,color){ const pos=new Float32Array(n*6), sp=[]; for(let i=0;i<n;i++){ sp.push(rnd(1.6,2.4)*s); const x=rnd(-2,2)*s,y=rnd(-1,1.8)*s,z=rnd(0,2.6)*s; pos.set([x,y,z,x-0.02*s,y,z+0.09*s],i*6); }
+    const ls=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(pos,3)),new THREE.LineBasicMaterial({color:col(color),transparent:true,opacity:0.45}));
+    let last=now(); add(ls,t=>{ const dt=Math.min(0.05,t-last); last=t; const p=ls.geometry.attributes.position.array;
+      for(let i=0;i<n;i++){ const d=sp[i]*dt; p[i*6+2]-=d; p[i*6+5]-=d; if(p[i*6+2]<0){ p[i*6+2]+=2.6*s; p[i*6+5]+=2.6*s; } } ls.geometry.attributes.position.needsUpdate=true; }); }
+  function lightning(color){ const flash=new THREE.PointLight(col(color),0,8*s); flash.position.set(-0.5*s,1.5*s,2.2*s);
+    const bolt=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:col(color),transparent:true,opacity:0})); let next=1.5, at=-9;
+    add(flash,null); add(bolt,t=>{ if(t>next){ at=t; next=t+rnd(2.5,6); const pts=[]; let x=rnd(-1.6,1.6)*s, z=2.6*s; while(z>0.4*s){ pts.push(new THREE.Vector3(x,2.2*s,z)); x+=rnd(-0.15,0.15)*s; z-=rnd(0.12,0.25)*s; } bolt.geometry.dispose(); bolt.geometry=new THREE.BufferGeometry().setFromPoints(pts); }
+      const k=t-at, f=k<0.08||(k>0.16&&k<0.24)?1:0; flash.intensity=f*2.2; bolt.material.opacity=f; }); }
+  function streaks(colors){ const n=40, pos=new Float32Array(n*6), sp=[]; for(let i=0;i<n;i++){ sp.push(rnd(2.5,4.5)*s); const y=rnd(-0.9,1.2)*s, z=rnd(0.05,1.6)*s, x=rnd(-2.5,2.5)*s, L=rnd(0.2,0.5)*s; pos.set([x,y,z,x+L,y,z],i*6); }
+    const ls=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(pos,3)),new THREE.LineBasicMaterial({color:col(colors[0]),transparent:true,opacity:0.55}));
+    let last=now(); add(ls,t=>{ const dt=Math.min(0.05,t-last); last=t; const p=ls.geometry.attributes.position.array;
+      for(let i=0;i<n;i++){ const d=sp[i]*dt; p[i*6]-=d; p[i*6+3]-=d; if(p[i*6+3]<-2.5*s){ p[i*6]+=5*s; p[i*6+3]+=5*s; } } ls.geometry.attributes.position.needsUpdate=true; }); }
+  function rings(color){ for(let i=0;i<3;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry((0.55+i*0.22)*s,0.006*s,8,96),new THREE.MeshBasicMaterial({color:col(color),transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+      add(r,t=>{ const c=center(); r.position.copy(c); r.rotation.set(1.2+Math.sin(t*0.4+i)*0.3,t*(0.4+i*0.15),0); r.material.opacity=0.35+0.3*Math.sin(t*2+i); }); } }
+  function backlight(color){ const l=new THREE.PointLight(col(color),0.9,6*s); add(l,t=>{ const c=center(); l.position.set(c.x+Math.cos(t*0.5)*0.6*s,c.y+0.7*s,c.z+0.6*s); }); }
+
+  // ---------- theme recipes ----------
+  function recipe(k){ const th=THEMES[k]; if(!th||k==="none") return; const C=th.colors||["#ffffff","#888888","#ffffff","#ffffff"];
+    if(th.group==="cricket"){ fallers(90,[C[0],C[2],"#ffffff"]); backlight(C[0]); return; }
+    switch(k){
+      case "web": starfield(160,"#cfd8ff"); web("#f4f4f4"); spider("#16181d",C[0]); backlight(C[0]); break;
+      case "night": starfield(220,"#e8ecff"); moon("#f6efc4"); skyline("#0d0f14","#f2c230"); searchlight("#fff2b0"); bats(9,"#0b0c10"); break;
+      case "spooky": starfield(120,"#ffd9b0"); moon("#ff9a3c",1.1,1.2); web("#d9d9d9",-1.25,1.35,1.55,0.8,10); bats(7,"#0b0c10"); backlight(C[0]); break;
+      case "comic": burst([C[0],C[1]]); risers(14,"spark",[C[1],"#ffffff"],0.08); break;
+      case "armor": rings(C[3]==="#c0c5ce"?"#7ff0e0":C[3]); backlight("#7ff0e0"); risers(10,"spark",["#7ff0e0"],0.05); break;
+      case "thunder": rain(260,"#a9c7ff"); lightning("#dfe9ff"); backlight(C[0]); break;
+      case "hero": starfield(200,"#fff3c4"); shootingStars(); risers(14,"spark",[C[2],"#ffffff"],0.06); backlight(C[2]); break;
+      case "space": starfield(320,"#ffffff"); planet("#d1495b","#edae49"); shootingStars(); backlight(C[1]); break;
+      case "racing": streaks(["#ffffff"]); fallers(40,["#ffffff","#1a1a1a"],{size:0.04,speed:0.6}); break;
+      case "dino": case "safari": case "garden": fallers(55,["#5aa846","#2f6b2a","#e9c46a","#8ac926"],{shape:"leaf",size:0.06,speed:0.5}); if(k==="garden") risers(10,"spark",["#ffd21f"],0.05); break;
+      case "unicorn": case "princess": case "pastel": case "pets": risers(22,"heart",[C[0],C[1],C[3]],0.07); risers(10,"spark",["#ffffff",C[2]],0.05); break;
+      case "mermaid": risers(26,"bubble",["#ffffff"],0.08); backlight(C[0]); break;
+      case "music": risers(18,"note",[C[2],C[3]],0.1); backlight(C[3]); break;
+      case "party": case "football": case "cricket": fallers(110,[C[0],C[1],C[2],C[3],"#ffca3a","#8ac926"]); break;
+      case "winter": fallers(160,["#ffffff"],{shape:"snow",size:0.022,speed:0.35}); starfield(80,"#ffffff"); break;
+      default: risers(16,"spark",[C[2]||"#ffffff",C[0]],0.05); backlight(C[0]);
+    } }
+  function build(){ clear(); s=Math.max(bounds.w||0,bounds.h||0,80); built=s; if(on) recipe(current); group.visible=on; dirty=true; }
+
+  // ---------- theme reveal: camera swoop, letter pop, glowing ripple ----------
+  function endReveal(){ if(!reveal) return; root.scale.setScalar(1); scene.remove(reveal.ring); dispose(reveal.ring); reveal=null; }
+  function startReveal(){ if(!on) return; const prev=reveal&&reveal.th; endReveal(); const ring=new THREE.Mesh(new THREE.RingGeometry(0.9,1,64),new THREE.MeshBasicMaterial({color:col((THEMES[current].colors||["#ffffff"])[0]),transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+    ring.position.set(0,0,0.5); scene.add(ring); reveal={t:now(),th:prev!=null&&prev!==false?prev:orbit.th,ring}; }
+  function stepReveal(t){ if(!reveal) return; const k=Math.min(1,(t-reveal.t)/1.3), e=1-Math.pow(1-k,3);
+    if(!drag){ orbit.th=reveal.th+e*Math.PI*2; placeCamera(); }
+    const pop=1+0.08*Math.sin(Math.min(1,k*1.6)*Math.PI); root.scale.setScalar(pop);
+    const r=reveal.ring; r.scale.setScalar(Math.max(bounds.w,bounds.h,60)*(0.3+e*1.4)); r.material.opacity=(1-k)*0.9;
+    if(k>=1){ orbit.th=reveal.th; placeCamera(); endReveal(); } }
+
+  return {
+    get on(){ return on; },
+    toggle(){ on=!on; try{ localStorage.setItem("ltf-fx",on?"1":"0"); }catch(e){} if(!on&&reveal){ orbit.th=reveal.th; placeCamera(); endReveal(); } build(); return on; },
+    theme(k,animate){ const changed=k!==current; current=k; build(); if(changed&&animate&&k!=="none") startReveal(); },
+    tick(){ if(current!==S.theme){ this.theme(S.theme,false); }
+      if(Math.abs(Math.max(bounds.w||0,bounds.h||0,80)-built)>built*0.25) build();
+      const t=now(); stepReveal(t); if(!on||!items.length) return !!reveal;
+      for(const it of items) if(it.update) it.update(t); return true; },
+  };
+})();
+
+$("vfx").setAttribute("aria-pressed",fx.on);
+$("vfx").addEventListener("click",()=>{ $("vfx").setAttribute("aria-pressed",fx.toggle()); });
 $("surprise").addEventListener("click",()=>{ const ks=Object.keys(THEMES).filter(k=>k!=="none"&&k!==S.theme); applyTheme(ks[Math.floor(Math.random()*ks.length)]); });
 $("exportpng").addEventListener("click",async()=>{
   try{ renderer.render(scene,camera); const blob=await new Promise(r=>canvas.toBlob(r,"image/png")), name=fileStem()+"-preview.png", cap=await getCap();
@@ -1582,48 +1830,84 @@ $("loadfile").addEventListener("change",async e=>{ const f=e.target.files[0]; if
   catch(err){ setStatus("That file is not a design saved from this app.","bad"); } e.target.value=""; });
 $("newdesign").addEventListener("click",()=>{ for(const m of models.splice(0)){ root.remove(m.mesh); m.geo.dispose(); } renderModels();
   applyDesign({S:DEFAULTS,badges:[]}); setStatus("Started a new design.","good"); });
-// ---- Ved3D shop: admin check, live price and add to cart ----------------------
+// ---- Ved3D shop: admin check, live price, size presets, steps and add to cart ----
 (function shop(){
   const API=(window.VED3D_API||"https://api.ved3dcreations.com")+"/api";
   const SHOP="https://www.ved3dcreations.com";
-  let pricing={per_gram:2.5,fill_factor:0.4}, lastSolid=0, busy=false;
-  const out=$("orderstatus"), btn=$("addtocart");
+  let pricing={per_gram:2.5,fill_factor:0.4}, busy=false, qty=1, unit=0, grams=0, parts=0, blocked="";
+  const out=$("orderstatus"), btn=$("addtocart"), mbAdd=$("mbadd");
   const say=(html,cls)=>{ out.innerHTML=html; out.className="note"+(cls?" "+cls:""); };
   const loginUrl=()=>SHOP+"/login?redirect="+encodeURIComponent(location.href);
-  function update(solid,parts){
-    lastSolid=solid;
-    if(!parts||solid<=0){ $("orderprice").textContent="—"; $("orderweight").textContent="Type a letter to begin."; btn.disabled=true; return; }
-    const grams=solid*pricing.fill_factor, price=Math.max(grams*pricing.per_gram,1);
-    $("orderprice").innerHTML=`₹${price.toFixed(2)} <small>estimated</small>`;
-    $("orderweight").innerHTML=`About <b>${grams.toFixed(0)} g</b> of filament · ${parts} part${parts>1?"s":""}`;
-    btn.disabled=busy;
+  const rupees=v=>"₹"+v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  let loaded=false; const hideLoading=()=>{ if(!loaded){ loaded=true; $("loading").classList.add("done"); } };
+  setTimeout(hideLoading,20000); // never leave the overlay up if something is slow
+
+  function render(){
+    const ready=parts>0&&unit>0;
+    $("qtyval").textContent=qty; $("qtyminus").disabled=qty<=1; $("qtyplus").disabled=qty>=10;
+    if(!ready){ $("orderprice").textContent="—"; $("orderweight").textContent="Type a letter to begin.";
+      $("mbprice").textContent="—"; $("mbinfo").textContent="Type a letter to begin"; }
+    else { const total=unit*qty;
+      $("orderprice").innerHTML=`${rupees(total)} <small>${qty>1?`${qty} × ${rupees(unit)}`:"estimated"}</small>`;
+      $("orderweight").innerHTML=`About <b>${grams.toFixed(0)} g</b> of filament each · ${parts} part${parts>1?"s":""}`;
+      $("mbprice").textContent=rupees(total); $("mbinfo").textContent=`${qty} × ${S.letter.trim()||"letter"}${S.name.trim()?" · "+S.name.trim():""} · ~${grams.toFixed(0)} g`; }
+    $("orderblock").hidden=!blocked; $("orderblock").textContent=blocked;
+    btn.disabled=mbAdd.disabled=busy||!ready||!!blocked;
+    btn.textContent=mbAdd.textContent=busy?"Adding…":qty>1?`Add ${qty} to cart`:"Add to cart";
+    document.querySelectorAll("#sizes button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.h===Math.round(S.lheight)));
+  }
+  function update(solid,n){
+    parts=n; grams=solid*pricing.fill_factor; unit=n&&solid>0?Math.max(grams*pricing.per_gram,1):0;
+    // a "Fix" from the print check (e.g. larger than the printer bed) blocks ordering
+    blocked=document.querySelector("#checks .pill.bad")?"This design is too large to print as it is. Choose a smaller size or shorten the name — see Print check below.":"";
+    if(n) hideLoading(); render();
   }
   window.__shop={update};
+
+  $("qtyminus").addEventListener("click",()=>{ qty=Math.max(1,qty-1); render(); });
+  $("qtyplus").addEventListener("click",()=>{ qty=Math.min(10,qty+1); render(); });
+
+  // Size presets: set the letter height and scale the name with it.
+  $("sizes").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    const h=+b.dataset.h, ratio=h/(S.lheight||h), setField=(k,v)=>{ const el=$("f-"+k); if(el){ el.value=v; el.dispatchEvent(new Event("input")); } };
+    setField("lheight",h); setField("nheight",Math.min(200,Math.max(10,Math.round(S.nheight*ratio)))); render(); });
+  $("f-lheight")&&$("f-lheight").addEventListener("input",()=>setTimeout(render));
+
+  // Step navigator: jump to each part of the form.
+  $("steps").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    document.querySelectorAll("#steps button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $(b.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); });
+
   fetch(API+"/designs/me",{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(me=>{
     pricing=me.pricing||pricing; $("pergram").textContent=pricing.per_gram;
     if(me.is_admin) document.body.classList.add("is-admin");
     $("whoami").innerHTML=`Hi ${esc(me.name||"there")}${me.is_admin?' <span class="adminpill">Admin</span>':""}`;
     if(typeof updateStats==="function") updateStats();
   }).catch(status=>{ if(status===401) say(`Please <a href="${loginUrl()}">log in</a> to order.`,"warn"); });
+
   async function preview(){ renderer.render(scene,camera); return await new Promise(r=>canvas.toBlob(r,"image/png")); }
-  btn.addEventListener("click",async()=>{
-    if(busy||!allParts().length) return;
-    busy=true; btn.disabled=true; say("Preparing your design…");
+  async function addToCart(){
+    if(busy||!allParts().length||blocked) return;
+    busy=true; render(); say("Preparing your design…");
     try{
       const pkg=await buildZip(), form=new FormData();
       form.append("package",pkg.blob,"design.zip");
       form.append("design",new Blob([JSON.stringify(serialise())],{type:"application/json"}),"design.json");
       const png=await preview(); if(png) form.append("preview",png,"preview.png");
-      form.append("add_to_cart","true");
+      form.append("add_to_cart","true"); form.append("quantity",String(qty)); form.append("note",$("ordernote").value.trim());
       say("Adding to your cart…");
       const r=await fetch(API+"/designs",{method:"POST",body:form,credentials:"include"});
       const data=await r.json().catch(()=>({}));
       if(r.status===401){ say(`Your session ended. <a href="${loginUrl()}">Log in again</a> — your design is kept on this device.`,"warn"); remember(); return; }
       if(!r.ok) throw new Error(data.detail||"Could not add to cart");
-      say(`✓ Added to cart for <b>₹${Number(data.price).toFixed(2)}</b> (${Math.round(data.grams)} g). <a href="${SHOP}/cart">Go to cart →</a>`,"good");
+      say(`✓ Added ${data.quantity>1?data.quantity+" × ":""}for <b>${rupees(Number(data.price))}</b> each (${Math.round(data.grams)} g). <a href="${SHOP}/cart">Go to cart →</a>`,"good");
+      $("mbinfo").innerHTML=`✓ Added · <a href="${SHOP}/cart" style="color:var(--accent2)">Go to cart →</a>`;
     }catch(err){ say(esc(err.message||"Could not add to cart. Try again."),"bad"); }
-    finally{ busy=false; btn.disabled=!allParts().length; }
-  });
+    finally{ busy=false; render(); }
+  }
+  btn.addEventListener("click",addToCart);
+  mbAdd.addEventListener("click",addToCart);
+  render();
 })();
 window.__forge={S,serialise,applyDesign,slotPlan,exportGroups,assembledGroup,buildBambu3MF,buildStd3MF,filamentSlots,build3MFOnly,assembledParts,applyTheme,models,badges,exportParts,buildZip,generate,parse3MF,build3MF,parseSTL,stlBinary,addBadge,get P(){return P;}};
 resize();
